@@ -1,0 +1,25 @@
+/*
+
+This CSS file will be included with your plugin, and
+available in the app when your plugin is enabled.
+
+If your plugin does not need CSS, delete this file.
+
+*/
+.obstt-tags-cell {
+    width: 100%; /* Needed to force everything else to fit properly */
+}
+
+.obstt-listing-table {
+    width: 100%;
+    table-layout: auto;
+}
+
+.obstt-listing-table tr th {
+    vertical-align: bottom;
+    white-space: nowrap;
+}
+
+.obstt-nowrap-cell {
+    white-space: nowrap;
+}
