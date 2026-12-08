@@ -469,7 +469,6 @@ export default class TimeTrackingPlugin extends Plugin {
 				console.groupEnd();
 			}
 
-
 			this.debug("filesForWeek", filesForWeek);
 
 			if (!filesForWeek || filesForWeek.length == 0) {
@@ -684,6 +683,8 @@ export default class TimeTrackingPlugin extends Plugin {
 			}
 		});
 
+		// Register a markdown codeblock processor that shows aggregated data
+		// for time entries in the current Markdown file only.
 		this.registerMarkdownCodeBlockProcessor('timetrack', async (source, el, ctx) => {
 			// Pass the container element, source text, and context to a custom RenderChild
 			ctx.addChild(new DailyTimeTrackRenderer(this, el, source, ctx));

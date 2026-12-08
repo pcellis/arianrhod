@@ -5,7 +5,6 @@ import {
 } from "obsidian";
 
 import {
-    TimeEntry,
     FileProcessingResult,
     FileProcessor
 } from './FileProcessor';
@@ -145,7 +144,6 @@ export class DailyTimeTrackRenderer extends MarkdownRenderChild {
             })
 
             const totalUntaggedDuration = result.duration.total - result.duration.leave - totalTaggedDuration;
-
             const untaggedPct = Math.round((totalUntaggedDuration / result.duration.total) * 100);
 
             let untaggedRow = tagTable.createEl('tr');
@@ -177,6 +175,5 @@ export class DailyTimeTrackRenderer extends MarkdownRenderChild {
             totalRow.createEl('td').innerHTML = `<code>${hours(totalDuration)}</code>`;
             totalRow.createEl('td').innerHTML = `<code>${totalPct}%</code>`;
         }
-
     }
 }
