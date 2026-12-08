@@ -1,5 +1,5 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
-import MyPlugin from './main';
+import TimeTrackingPlugin from './main';
 
 export interface TimeTrackingPluginSettings {
 	timeTrackingSectionName: string;
@@ -8,14 +8,19 @@ export interface TimeTrackingPluginSettings {
 	sickLeaveFiledPrefix: string;
 	vacationLeaveUnfiledPrefix: string;
 	vacationLeaveFiledPrefix: string;
+	ignoreLinePrefix: string;
+	debugMode: boolean;
 }
 
 export const DEFAULT_SETTINGS: TimeTrackingPluginSettings = {
 	timeTrackingSectionName: 'Time Tracking',
+	dailyNotePath: '',
 	sickLeaveUnfiledPrefix: 'SL',
 	sickLeaveFiledPrefix: 'SLF',
 	vacationLeaveUnfiledPrefix: 'V',
-	vacationLeaveFiledPrefix: 'VF'
+	vacationLeaveFiledPrefix: 'VF',
+	ignoreLinePrefix: 'OOO',
+	debugMode: false
 };
 
 export class TimeTrackingSettingTab extends PluginSettingTab {
@@ -91,5 +96,27 @@ export class TimeTrackingSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					}),
 			);
+
+		new Setting(containerEl)
+			.setName('Ignore Time Entry Prefix')
+			.setDesc("The string prefix for each note line where you wish to ignore the time entry.")
+			.addText((text) =>
+				text.setPlaceholder('OOO')
+					.setValue(this.plugin.settings.ignoreLinePrefix)
+					.onChange(async (value) => {
+						this.plugin.settings.ignoreLinePrefix = value;
+						await this.plugin.saveSettings();
+					}),
+			);
+
+		new Setting(containerEl)
+			.setName('Debug Mode')
+			.setDesc("Enable debug mode for the plugin so that it outputs to the Obsidian Developer Console.")
+			.addToggle((cb) => cb.setValue(this.plugin.settings.debugMode)
+		                         .onChange(async (value) => {
+									this.plugin.settings.debugMode = value;
+									await this.plugin.saveSettings();
+								 })
+						);
 	}
 }

@@ -23,3 +23,12 @@ If your plugin does not need CSS, delete this file.
 .obstt-nowrap-cell {
     white-space: nowrap;
 }
+
+.obstt-week-summary {
+    display: grid;
+    gap: 1rem;
+    align-items: flex-start;
+    grid-template-columns: max-content auto;
+    width: 100%;
+    max-width: 100%;
+}

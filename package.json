@@ -1,5 +1,5 @@
 {
-	"name": "obsidian-sample-plugin",
+	"name": "arianrhod",
 	"version": "1.0.0",
 	"description": "This is a sample plugin for Obsidian (https://obsidian.md)",
 	"main": "main.js",
@@ -12,17 +12,18 @@
 	},
 	"keywords": [],
 	"license": "0-BSD",
+	"dependencies": {
+		"chart.js": "^4.6.3",
+		"chartjs-plugin-datalabels": "^2.2.0"
+	},
 	"devDependencies": {
-		"@eslint/js": "^10.0.1",
-		"@types/node": "^26.6.2",
-		"esbuild": "0.25.5",
-		"eslint": "^10.11.0",
-		"eslint-plugin-obsidianmd": "^0.4.0",
+		"@types/node": "^26.6.6",
+		"esbuild": "0.28.2",
+		"eslint-plugin-obsidianmd": "0.6.0",
 		"globals": "^17.6.0",
 		"jiti": "^2.6.1",
 		"obsidian": "latest",
-		"typescript": "^7.0.2",
-		"typescript-eslint": "^8.59.1",
-		"jsxgraph": "^1.7.0"
+		"typescript": "6.0.3",
+		"typescript-eslint": "8.73.0"
 	}
 }
