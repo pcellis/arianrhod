@@ -6,7 +6,7 @@ import {
 	stringifyYaml,
 	TAbstractFile,
 	TFile,
-    View
+	View
 } from 'obsidian';
 
 import Chart from 'chart.js/auto';
@@ -20,7 +20,11 @@ import {
 } from './FileProcessor';
 
 import {
-    hours
+	DailyTimeTrackRenderer
+} from './DailyTimeTrackRenderer';
+
+import {
+	hours
 } from './common';
 
 import {
@@ -41,7 +45,7 @@ export default class TimeTrackingPlugin extends Plugin {
 	settings!: TimeTrackingPluginSettings;
 
 	async debug(...args) {
-		if(this.settings.debugMode) {
+		if (this.settings.debugMode) {
 			console.debug(...args);
 		}
 	}
@@ -61,7 +65,7 @@ export default class TimeTrackingPlugin extends Plugin {
 			configFormat = dailyNotes.getFormat();
 		}
 
-		if(configFormat.lastIndexOf('/') > 0) {
+		if (configFormat.lastIndexOf('/') > 0) {
 			this.debug('Config format:', configFormat);
 
 			format.path = configFormat.substring(0, configFormat.lastIndexOf('/'));
@@ -70,7 +74,7 @@ export default class TimeTrackingPlugin extends Plugin {
 			this.debug('Split format:', format);
 		}
 
-		if(this.settings.debugMode) {
+		if (this.settings.debugMode) {
 			console.debug("Daily note format:", format);
 		}
 
@@ -102,7 +106,7 @@ export default class TimeTrackingPlugin extends Plugin {
 		const format: DailyNotePath = await this.getDailyNoteFormat();
 
 		let totalWorkedMinutes: number = 0.00,
-		    totalLeaveMinutes: number = 0.00,
+			totalLeaveMinutes: number = 0.00,
 			totalFiledLeave: number = 0.00,
 			totalUnfiledLeave: number = 0.00,
 			totalMinutes: number = 0.00,
@@ -112,7 +116,7 @@ export default class TimeTrackingPlugin extends Plugin {
 		// (1 week = 40 hours, 1 day = 8 hours)
 		dateArray.forEach(d => {
 			// Skip weekends.
-			if((d.day() == 0 || d.day() == 6)) {
+			if ((d.day() == 0 || d.day() == 6)) {
 				return;
 			}
 
@@ -123,7 +127,7 @@ export default class TimeTrackingPlugin extends Plugin {
 
 			grandTotalExpectedCurrentWorkDays++;
 
-			if(file) {
+			if (file) {
 				totalMinutes += file.duration.total;
 				totalLeaveMinutes += file.duration.leave;
 				totalWorkedMinutes += file.duration.noLeave;
@@ -166,7 +170,7 @@ export default class TimeTrackingPlugin extends Plugin {
 		let rowString = `<code>${grandTotalCurrentWorkHours}h</code>`;
 
 		// If there is a gap, report how many hours/minutes remain to close the gap.
-		if((grandTotalCurrentWorkHours * 60) > totalMinutes) {
+		if ((grandTotalCurrentWorkHours * 60) > totalMinutes) {
 			let diffMinutes = (grandTotalCurrentWorkHours * 60) - totalMinutes;
 			rowString += ` (remaining: <code>${this.toHourMinuteString(diffMinutes)}</code>)`;
 		}
@@ -208,11 +212,11 @@ export default class TimeTrackingPlugin extends Plugin {
 
 			// Skip weekends except when a file exists; if a file exists,
 			// assume it should be processed.
-			if((d.day() == 0 || d.day() == 6) && file === undefined) {
+			if ((d.day() == 0 || d.day() == 6) && file === undefined) {
 				return;
 			}
 
-			if(d.isoWeek() !== weekNum) {
+			if (d.isoWeek() !== weekNum) {
 				let headerRow = table.createEl('tr');
 				let weekDate = d.clone();
 
@@ -229,7 +233,7 @@ export default class TimeTrackingPlugin extends Plugin {
 			let row = table.createEl('tr');
 			row.createEl('td', { text: d.format(format.fileName) });
 
-			if(file) {
+			if (file) {
 				weekTotalHours += file.duration.total;
 
 				row.createEl('td').innerHTML = `<code>${hours(file.duration.noLeave)}</code>`;
@@ -237,10 +241,10 @@ export default class TimeTrackingPlugin extends Plugin {
 				let leaveHourCell = row.createEl('td');
 				leaveHourCell.innerHTML = `<code>${hours(file.duration.leave)}</code>`;
 
-				if(file.duration.unfiledLeave > 0) {
+				if (file.duration.unfiledLeave > 0) {
 					leaveHourCell.innerHTML += ' ' + Const.UNFILED_LEAVE_EMOJI;
 				}
-				else if(file.duration.leave > 0 && file.duration.leave == file.duration.filedLeave) {
+				else if (file.duration.leave > 0 && file.duration.leave == file.duration.filedLeave) {
 					leaveHourCell.innerHTML += ' ' + Const.FILED_LEAVE_EMOJI;
 				}
 
@@ -273,7 +277,7 @@ export default class TimeTrackingPlugin extends Plugin {
 			this.debug("todayYear", todayYear);
 			this.debug("daily note format setting is", format);
 
-			if(this.settings.debugMode) {
+			if (this.settings.debugMode) {
 				console.groupCollapsed('checking for files for current week');
 			}
 
@@ -284,20 +288,20 @@ export default class TimeTrackingPlugin extends Plugin {
 				return (fileDate.year() == todayYear && fileDate <= today);
 			});
 
-			if(this.settings.debugMode) {
+			if (this.settings.debugMode) {
 				console.groupEnd();
 			}
 
 			this.debug("filesForWeek", filesForWeek);
 
-			if(!filesForWeek || filesForWeek.length == 0) {
+			if (!filesForWeek || filesForWeek.length == 0) {
 				el.createDiv({ text: 'No files found for current year.' });
 				return;
 			}
 
 			let results: Array<FileProcessingResult> = [];
 
-			for(let i = 0; i < filesForWeek.length; i++) {
+			for (let i = 0; i < filesForWeek.length; i++) {
 				const file = filesForWeek[i];
 				const fileData = this.app.vault.getFileByPath(file.path);
 				const result: FileProcessingResult = await fileProcessor.processNoteFile(fileData);
@@ -314,7 +318,7 @@ export default class TimeTrackingPlugin extends Plugin {
 				totalLeaveDuration += r.duration.leave;
 
 				Object.keys(r.tagEntries).forEach(t => {
-					if(!Object.hasOwn(tagTotals, t)) {
+					if (!Object.hasOwn(tagTotals, t)) {
 						tagTotals[t] = 0;
 					}
 
@@ -344,7 +348,7 @@ export default class TimeTrackingPlugin extends Plugin {
 				let row = table.createEl('tr');
 				let pct = Math.round((tagTotals[t] / totalDuration) * 100);
 
-				row.createEl('td', {text: t });
+				row.createEl('td', { text: t });
 				row.createEl('td').innerHTML = `<code>${hours(tagTotals[t])}</code>`;
 				row.createEl('td').innerHTML = `<code>${pct}%</code>`;
 
@@ -364,18 +368,18 @@ export default class TimeTrackingPlugin extends Plugin {
 			totalDuration += totalUntaggedDuration;
 			totalPct += untaggedPct;
 
-			untaggedRow.createEl('td', {text: 'Untagged' });
+			untaggedRow.createEl('td', { text: 'Untagged' });
 			untaggedRow.createEl('td').innerHTML = `<code>${hours(totalUntaggedDuration)}</code>`;
 			untaggedRow.createEl('td').innerHTML = `<code>${untaggedPct}%</code>`;
 
 			// Leave needs to get called out here otherwise the percentages and total hour sums
 			// don't make sense.
-			if(totalLeaveDuration > 0) {
+			if (totalLeaveDuration > 0) {
 				let leavePct = Math.round((totalLeaveDuration / totalDuration) * 100);
 				let leaveHours = hours(totalLeaveDuration);
 				let leaveRow = table.createEl('tr');
 
-				leaveRow.createEl('td', {text: 'Leave' });
+				leaveRow.createEl('td', { text: 'Leave' });
 				leaveRow.createEl('td').innerHTML = `<code>${leaveHours}</code>`;
 				leaveRow.createEl('td').innerHTML = `<code>${leavePct}%</code>`;
 
@@ -402,14 +406,14 @@ export default class TimeTrackingPlugin extends Plugin {
 			// Now instantiate chart.js.
 			const chart = new Chart(canvas, {
 				type: 'pie',
-				plugins: [ ChartDataLabels ],
+				plugins: [ChartDataLabels],
 				data: {
 					labels: Object.keys(tagPercentages),
 					datasets: [{
 						data: Object.values(tagPercentages)
 					}],
 				},
-				 options: {
+				options: {
 					layout: {
 						autoPadding: true,
 						padding: 40
@@ -423,7 +427,7 @@ export default class TimeTrackingPlugin extends Plugin {
 							clamp: true,
 							formatter: (value, context) => {
 								const label = context.chart.data.labels[context.dataIndex];
-  								return `${label}\n${value}h`;
+								return `${label}\n${value}h`;
 							}
 						},
 						legend: {
@@ -443,13 +447,13 @@ export default class TimeTrackingPlugin extends Plugin {
 			const todayYear = moment().year();
 			const format: DailyNotePath = await this.getDailyNoteFormat();
 
-			if(this.settings.debugMode) {
+			if (this.settings.debugMode) {
 				this.debug("filesWithSection", filesWithSection);
 				this.debug("todayWeek", todayWeek, "todayYear", todayYear);
 				this.debug("daily note format setting is", format);
 			}
 
-			if(this.settings.debugMode) {
+			if (this.settings.debugMode) {
 				console.groupCollapsed('checking for files for current week');
 			}
 
@@ -461,21 +465,20 @@ export default class TimeTrackingPlugin extends Plugin {
 				return (fileDate.isoWeek() === todayWeek && fileDate.year() == todayYear);
 			});
 
-			if(this.settings.debugMode) {
+			if (this.settings.debugMode) {
 				console.groupEnd();
 			}
 
-
 			this.debug("filesForWeek", filesForWeek);
 
-			if(!filesForWeek || filesForWeek.length == 0) {
+			if (!filesForWeek || filesForWeek.length == 0) {
 				el.createDiv({ text: 'No files found for current week.' });
 				return;
 			}
 
 			let results: Array<FileProcessingResult> = [];
 
-			for(let i = 0; i < filesForWeek.length; i++) {
+			for (let i = 0; i < filesForWeek.length; i++) {
 				const file = filesForWeek[i];
 				const fileData = this.app.vault.getFileByPath(file.path);
 				const result: FileProcessingResult = await fileProcessor.processNoteFile(fileData);
@@ -492,7 +495,7 @@ export default class TimeTrackingPlugin extends Plugin {
 				totalLeaveDuration += r.duration.leave;
 
 				Object.keys(r.tagEntries).forEach(t => {
-					if(!Object.hasOwn(tagTotals, t)) {
+					if (!Object.hasOwn(tagTotals, t)) {
 						tagTotals[t] = 0;
 					}
 
@@ -522,7 +525,7 @@ export default class TimeTrackingPlugin extends Plugin {
 				let row = table.createEl('tr');
 				let pct = Math.round((tagTotals[t] / totalDuration) * 100);
 
-				row.createEl('td', {text: t });
+				row.createEl('td', { text: t });
 				row.createEl('td').innerHTML = `<code>${hours(tagTotals[t])}</code>`;
 				row.createEl('td').innerHTML = `<code>${pct}%</code>`;
 
@@ -542,18 +545,18 @@ export default class TimeTrackingPlugin extends Plugin {
 			totalDuration += totalUntaggedDuration;
 			totalPct += untaggedPct;
 
-			untaggedRow.createEl('td', {text: 'Untagged' });
+			untaggedRow.createEl('td', { text: 'Untagged' });
 			untaggedRow.createEl('td').innerHTML = `<code>${hours(totalUntaggedDuration)}</code>`;
 			untaggedRow.createEl('td').innerHTML = `<code>${untaggedPct}%</code>`;
 
 			// Leave needs to get called out here otherwise the percentages and total hour sums
 			// don't make sense.
-			if(totalLeaveDuration > 0) {
+			if (totalLeaveDuration > 0) {
 				let leavePct = Math.round((totalLeaveDuration / totalDuration) * 100);
 				let leaveHours = hours(totalLeaveDuration);
 				let leaveRow = table.createEl('tr');
 
-				leaveRow.createEl('td', {text: 'Leave' });
+				leaveRow.createEl('td', { text: 'Leave' });
 				leaveRow.createEl('td').innerHTML = `<code>${leaveHours}</code>`;
 				leaveRow.createEl('td').innerHTML = `<code>${leavePct}%</code>`;
 
@@ -580,14 +583,14 @@ export default class TimeTrackingPlugin extends Plugin {
 			// Now instantiate chart.js.
 			const chart = new Chart(canvas, {
 				type: 'pie',
-				plugins: [ ChartDataLabels ],
+				plugins: [ChartDataLabels],
 				data: {
 					labels: Object.keys(tagPercentages),
 					datasets: [{
 						data: Object.values(tagPercentages)
 					}],
 				},
-				 options: {
+				options: {
 					layout: {
 						autoPadding: true,
 						padding: 40
@@ -601,7 +604,7 @@ export default class TimeTrackingPlugin extends Plugin {
 							clamp: true,
 							formatter: (value, context) => {
 								const label = context.chart.data.labels[context.dataIndex];
-  								return `${label}\n${value}h`;
+								return `${label}\n${value}h`;
 							}
 						},
 						legend: {
@@ -623,7 +626,7 @@ export default class TimeTrackingPlugin extends Plugin {
 			let minDate = moment();
 			let maxDate = moment();
 
-			for(let i = 0; i < filesWithSection.length; i++) {
+			for (let i = 0; i < filesWithSection.length; i++) {
 				const file = filesWithSection[i];
 				const fileData = this.app.vault.getFileByPath(file.path);
 				const result: FileProcessingResult = await fileProcessor.processNoteFile(fileData);
@@ -631,10 +634,10 @@ export default class TimeTrackingPlugin extends Plugin {
 				// Attempt to parse the file name based on the daily note setting.
 				let fileDate = moment(file?.basename, format.fileName);
 
-				if(fileDate < minDate) {
+				if (fileDate < minDate) {
 					minDate = fileDate;
 				}
-				else if(fileDate > maxDate) {
+				else if (fileDate > maxDate) {
 					maxDate = fileDate;
 				}
 
@@ -642,18 +645,18 @@ export default class TimeTrackingPlugin extends Plugin {
 			}
 
 			let loopMax = moment(); // Always only go up to current date for
-									// the first table listing. Future weeks
-									// list later.
+			// the first table listing. Future weeks
+			// list later.
 
-			if(maxDate < loopMax) {
+			if (maxDate < loopMax) {
 				loopMax = maxDate.clone();
 			}
 
 			let currentDates = [];
 			let futureDates = [];
 
-			for(let d = minDate; d <= maxDate; d.add(1, 'd')) {
-				if(d < loopMax) {
+			for (let d = minDate; d <= maxDate; d.add(1, 'd')) {
+				if (d < loopMax) {
 					currentDates.push(d.clone());
 				}
 				else {
@@ -662,7 +665,7 @@ export default class TimeTrackingPlugin extends Plugin {
 					// of what upcoming entries (e.g., leave) exist.
 					let file = results.find(f => f.filePath.startsWith(d.format(format.fileName)));
 
-					if(file) {
+					if (file) {
 						futureDates.push(d.clone());
 					}
 				}
@@ -674,143 +677,24 @@ export default class TimeTrackingPlugin extends Plugin {
 			await this.OutputSummaryTable(el, currentDates, results);
 
 			// If there's any future information, output that.
-			if(futureDates.length > 0) {
+			if (futureDates.length > 0) {
 				el.createEl('p').innerHTML = `<strong>Future Entries</strong>`;
 				await this.OutputSummaryTable(el, futureDates, results);
 			}
 		});
 
+		// Register a markdown codeblock processor that shows aggregated data
+		// for time entries in the current Markdown file only.
 		this.registerMarkdownCodeBlockProcessor('timetrack', async (source, el, ctx) => {
-			const fileProcessor: FileProcessor = new FileProcessor(this.settings, this.app);
-			const file = this.app.vault.getFileByPath(ctx.sourcePath);
-			const result: FileProcessingResult = await fileProcessor.processNoteFile(file);
-
-			if(result.timeEntries.length ==  0) {
-				const div = el.createEl('div');
-				div.innerText = 'No time entries found.';
-
-				return;
-			}
-
-			const para = el.createEl('p');
-			para.innerHTML +=
-				`<strong>Hours Worked Today:</strong> <code>${hours(result.duration.noLeave)}</code> ` +
-				`<strong>Leave Hours:</strong> <code>${hours(result.duration.leave)}</code> ` +
-				`<strong>Total:</strong> <code>${hours(result.duration.total)}</code>`;
-
-			const table = el.createEl('table', { cls: 'obstt-listing-table' });
-			const headerRow = table.createEl('tr');
-
-			headerRow.createEl('th').innerHTML = 'Start<br/>Time';
-			headerRow.createEl('th').innerHTML = 'End<br/>Time';
-			headerRow.createEl('th', { text: 'Leave?' });
-			headerRow.createEl('th').innerHTML = 'Hours<br/>In Entry';
-			headerRow.createEl('th').innerHTML = 'Total<br/>(No Leave)';
-			headerRow.createEl('th', { text: 'Total' });
-			headerRow.createEl('th', { text: 'Tags', cls: 'obstt-tags-cell' });
-
-			let cumulative = 0.00,
-			    cumulativeNoLeave = 0.00,
-				cumulativeLeave = 0.00;
-
-			result.timeEntries.forEach(entry => {
-				const row = table.createEl('tr');
-
-				let leaveText = '';
-
-				if(entry.leaveType != 'none') {
-					leaveText = 'Yes ';
-					leaveText += (entry.isFiledLeave
-									? Const.FILED_LEAVE_EMOJI
-									: Const.UNFILED_LEAVE_EMOJI);
-				}
-
-				cumulative += entry.duration;
-
-				if(entry.leaveType != 'none') {
-					cumulativeLeave += entry.duration;
-				} else {
-					cumulativeNoLeave += entry.duration;
-				}
-
-				row.createEl('td', { text: entry.timeStart });
-				row.createEl('td', { text: entry.timeEnd });
-				row.createEl('td', { text: leaveText, cls: 'obstt-nowrap-cell' });
-				row.createEl('td').innerHTML = `<code>${hours(entry.duration)}</code>`;
-				row.createEl('td').innerHTML = `<code>${hours(cumulativeNoLeave)}</code>`;
-				row.createEl('td').innerHTML = `<code>${hours(cumulative)}</code>`;
-				row.createEl('td', { text: (entry.tags.length > 0 ? entry.tags.join(', ') : '') });
-			});
-
-			let tagKeys = Object.keys(result.tagEntries);
-
-			if(tagKeys.length > 0) {
-				// Output tag data.
-				let tagTable = el.createEl('table');
-				let totalTaggedDuration: number = 0;
-
-				let headerRow = tagTable.createEl('tr');
-
-				headerRow.createEl('th', { text: 'Tag' });
-				headerRow.createEl('th', { text: 'Hours' });
-				headerRow.createEl('th', { text: 'Percent Time' });
-
-				let totalDuration = 0,
-				    totalPct = 0;
-
-				tagKeys.forEach(tag => {
-					let row = tagTable.createEl('tr');
-					let pct = Math.round((result.tagEntries[tag] / result.duration.total) * 100);
-
-					totalTaggedDuration += result.tagEntries[tag];
-					totalDuration += result.tagEntries[tag];
-					totalPct += pct;
-
-					row.createEl('td', {text: tag });
-					row.createEl('td').innerHTML = `<code>${hours(result.tagEntries[tag])}</code>`;
-					row.createEl('td').innerHTML = `<code>${pct}%</code>`;
-				})
-
-				const totalUntaggedDuration = result.duration.total - result.duration.leave - totalTaggedDuration;
-
-				const untaggedPct = Math.round((totalUntaggedDuration / result.duration.total) * 100);
-
-				let untaggedRow = tagTable.createEl('tr');
-
-				totalDuration += totalUntaggedDuration;
-				totalPct += untaggedPct;
-
-				untaggedRow.createEl('td', {text: 'Untagged' });
-				untaggedRow.createEl('td').innerHTML = `<code>${hours(totalUntaggedDuration)}</code>`;
-				untaggedRow.createEl('td').innerHTML = `<code>${untaggedPct}%</code>`;
-
-				// Leave needs to get called out here otherwise the percentages and total hour sums
-				// don't make sense.
-				if(result.duration.leave > 0) {
-					let leavePct = Math.round((result.duration.leave / result.duration.total) * 100);
-					let leaveRow = tagTable.createEl('tr');
-
-					leaveRow.createEl('td', {text: 'Leave' });
-					leaveRow.createEl('td').innerHTML = `<code>${hours(result.duration.leave)}</code>`;
-					leaveRow.createEl('td').innerHTML = `<code>${leavePct}%</code>`;
-
-					totalDuration += result.duration.leave;
-					totalPct += leavePct;
-				}
-
-				let totalRow = tagTable.createEl('tr');
-
-				totalRow.createEl('td');
-				totalRow.createEl('td').innerHTML = `<code>${hours(totalDuration)}</code>`;
-				totalRow.createEl('td').innerHTML = `<code>${totalPct}%</code>`;
-			}
+			// Pass the container element, source text, and context to a custom RenderChild
+			ctx.addChild(new DailyTimeTrackRenderer(this, el, source, ctx));
 		});
 
 		// This adds a settings tab so the user can configure various aspects of the plugin
 		this.addSettingTab(new TimeTrackingSettingTab(this.app, this));
 	}
 
-	onunload() {}
+	onunload() { }
 
 	async loadSettings() {
 		this.settings = Object.assign(

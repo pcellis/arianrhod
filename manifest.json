@@ -1,7 +1,7 @@
 {
 	"id": "arianrhod",
 	"name": "Arianrhod - Daily Note Timetracking",
-	"version": "1.2.0",
+	"version": "1.2.1",
 	"minAppVersion": "1.0.0",
 	"description": "Allows for time tracking and data aggregation using daily notes.",
 	"author": "Peter Ellis",
